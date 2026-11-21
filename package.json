@@ -1,0 +1,19 @@
+{
+  "name": "ai-agent-island",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Dynamic Island for Windows 11 that shows your Herdr-managed coding agents live",
+  "license": "MIT",
+  "author": "Juanmeve837",
+  "repository": "github:Juanmeve837/ai-agent-island",
+  "scripts": {
+    "build:ts": "tsc",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "dev": "tsc && tauri dev",
+    "build": "tsc && tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.6",
+    "typescript": "~5.9.3"
+  }
+}

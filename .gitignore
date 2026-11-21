@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+ui/main.js
+
+# Local toolchain (MSVC/Windows SDK libraries are not redistributable)
+.tools/
+.cargo/
+
+# Local reference material
+*.png
+!src-tauri/icons/*.png
+!docs/**/*.png

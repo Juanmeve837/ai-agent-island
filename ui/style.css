@@ -1,0 +1,111 @@
+:root {
+  --bg: #0b0b0d;
+  --fg: #f2f2f4;
+  --muted: #8e8e93;
+  --working: #4da3ff;
+  --blocked: #ffb020;
+  --done: #34c759;
+  --idle: #8e8e93;
+  --unknown: #b39ddb;
+  --ease: cubic-bezier(.2, .9, .25, 1.15);
+  interpolate-size: allow-keywords;
+}
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--fg);
+  user-select: none;
+}
+body { display: flex; justify-content: center; padding-top: 6px; }
+
+#island {
+  background: var(--bg);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .35);
+  width: max-content;
+  max-width: 340px;
+  overflow: hidden;
+  transition: width .28s var(--ease), max-width .28s var(--ease), border-radius .28s var(--ease),
+              transform .28s var(--ease), border-color .2s;
+}
+#island.open { width: 400px; max-width: 400px; border-radius: 22px; }
+#island.hidden { transform: translateY(calc(-100% - 8px)); }
+
+.head { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; }
+#summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; font-weight: 600; }
+.logo { width: 10px; height: 10px; border-radius: 50%; background: var(--idle); flex: none; }
+#island.offline .logo { background: #444; }
+#island.offline #summary { color: var(--muted); font-weight: 400; }
+#island.busy .logo { background: var(--working); animation: breathe 1.6s ease-in-out infinite; }
+#island.attention .logo { background: var(--blocked); }
+
+#pin { display: none; background: none; border: 0; padding: 2px 4px; font-size: 13px; opacity: .45; cursor: pointer; filter: grayscale(1); }
+#pin.on { opacity: 1; filter: none; }
+#island.open #pin { display: block; }
+
+#rows { contain: inline-size; list-style: none; margin: 0; padding: 0 6px; max-height: 0; transition: max-height .28s var(--ease), padding .28s; }
+#island.open #rows { max-height: 420px; padding: 0 6px 6px; overflow-y: auto; }
+#rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  height: 30px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#rows li:hover { background: rgb(255 255 255 / .08); }
+/* Icono del agente (ui/icons, lobehub) en el color del agente; el estado es la tilde arriba a la derecha */
+.mascot { position: relative; flex: none; width: 20px; height: 20px; transform-origin: 50% 100%; }
+.mascot::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--c, var(--fg));
+  -webkit-mask: var(--icon, url(icons/claudecode.svg)) center / contain no-repeat;
+  mask: var(--icon, url(icons/claudecode.svg)) center / contain no-repeat;
+  transition: opacity .3s;
+}
+.dot { position: absolute; top: -2px; right: -4px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); }
+.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Estados de la mascota, todos muy leves */
+.s-working .mascot { animation: hop .9s ease-in-out infinite; }            /* trabajando: saltitos */
+.s-blocked .mascot { animation: wiggle 2.4s ease-in-out infinite; }        /* esperando: ojos abiertos + se balancea */
+.s-done .mascot { animation: cheer .5s ease-out 2; }                       /* terminado: dos saltos y quieto */
+.s-idle .mascot::before { opacity: .55; }                                  /* listo: dormido */
+.s-unknown .mascot::before { opacity: .35; }
+.z { display: none; position: absolute; right: -11px; top: 0; font: 700 8px/1 system-ui; color: var(--muted); opacity: 0; }
+.s-idle .z { display: block; animation: zzz 3s ease-out infinite; }
+.s-idle .z + .z { animation-delay: 1.5s; }
+
+.s-working .dot { background: var(--working); }
+.s-blocked .dot { background: var(--blocked); animation: breathe 1.4s ease-in-out infinite; }
+.s-done .dot { background: var(--done); }
+.s-idle .dot { background: var(--idle); }
+.s-unknown .dot { background: var(--unknown); }
+
+/* blocked: late en ámbar hasta que se atiende */
+#island.attention { border-color: var(--blocked); animation: pulse 1.4s ease-in-out infinite; }
+/* done: rebote corto en verde */
+#island.bounce:not(.attention) { border-color: var(--done); animation: bounce .7s var(--ease); }
+
+@keyframes breathe { 50% { opacity: .35; } }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-2px) scale(.96, 1.04); } 45% { transform: translateY(0) scale(1.05, .95); } }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-6deg); } 88% { transform: rotate(6deg); } }
+@keyframes cheer { 50% { transform: translateY(-3px); } }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 2px) scale(.7); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(4px, -9px) scale(1.1); } }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 176 32 / .55), 0 4px 14px rgb(0 0 0 / .35); }
+  50% { box-shadow: 0 0 0 6px rgb(255 176 32 / 0), 0 4px 14px rgb(0 0 0 / .35); }
+}
+@keyframes bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.12, .92); box-shadow: 0 0 14px rgb(52 199 89 / .7); }
+  55% { transform: scale(.96, 1.04); }
+  75% { transform: scale(1.03, .98); }
+  100% { transform: scale(1); }
+}
+
+/* Anima siempre, aunque Windows tenga desactivados los efectos de animación (decisión del usuario). */
