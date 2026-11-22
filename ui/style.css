@@ -22,7 +22,7 @@ body { display: flex; justify-content: center; padding-top: 6px; }
 
 #island {
   background: var(--bg);
-  border-radius: 999px;
+  border-radius: 21px; /* = media altura de la píldora; con 999px al plegarse pasaba por un círculo */
   border: 1.5px solid transparent;
   box-shadow: 0 4px 14px rgb(0 0 0 / .35);
   width: max-content;

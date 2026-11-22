@@ -6,6 +6,8 @@ sin tener que saltar de terminal en terminal.
 
 [Read in English](README.md)
 
+<p align="center"><img src="docs/demo.gif" alt="Demo de AI Agent Island" width="600"></p>
+
 > **Requiere [Herdr](https://herdr.dev)** (probado con 0.9.5). AI Agent Island lee los agentes que gestiona Herdr
 > (Claude Code, Codex, Copilot, Cursor, opencode, Qwen, Kimi, Grok…). Sin Herdr solo muestra "Herdr apagado".
 
@@ -44,6 +46,8 @@ Arrancar con Windows, o desinstalar:
 
 También puedes descargar `ai-agent-island-x64.exe` desde [Releases](https://github.com/Juanmeve837/ai-agent-island/releases);
 es un único ejecutable portátil.
+
+**Pruébala sin Herdr:** `ai-agent-island-x64.exe --demo` reproduce una demostración con agentes ficticios (la del GIF).
 
 ## Compilar desde el código
 

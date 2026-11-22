@@ -19,6 +19,7 @@ const pinEl = document.getElementById("pin")!;
 const STATUS_ES: Record<Status, string> = { idle: "listo", working: "trabajando", blocked: "espera", done: "terminado", unknown: "desconocido" };
 const ANIM_MS = 300;
 const OPEN_W = 420;
+const PILL_MAX_W = 340; // = max-width de #island plegada en style.css
 
 let ui: Ui = { online: false, rows: [], summary: "Conectando…", attention: false, transitions: [] };
 let hover = false;
@@ -28,10 +29,12 @@ try { autoHide = localStorage.getItem("autoHide") === "1"; } catch {}
 
 let peekUntil = 0; // auto-expansión breve al pasar a blocked
 
-// Color aleatorio por agente, fijado la primera vez que aparece.
+// Color por agente, fijado la primera vez que aparece: arranque aleatorio y saltos de ángulo dorado
+// (137,5°) para que agentes seguidos nunca salgan con tonos parecidos.
 const colors = new Map<string, string>();
+const hue0 = Math.random() * 360;
 const colorOf = (id: string) => {
-  if (!colors.has(id)) colors.set(id, `hsl(${Math.floor(Math.random() * 360)} 75% 65%)`);
+  if (!colors.has(id)) colors.set(id, `hsl(${Math.round((hue0 + colors.size * 137.5) % 360)} 75% 65%)`);
   return colors.get(id)!;
 };
 
@@ -101,7 +104,9 @@ function targetSize(v: View): [number, number] {
 
 function apply() {
   const showFlash = flash && flash.until > Date.now() && !ui.attention;
-  summaryEl.textContent = showFlash ? flash!.text : ui.summary;
+  const text = showFlash ? flash!.text : ui.summary;
+  const textChanged = summaryEl.textContent !== text;
+  summaryEl.textContent = text;
   island.classList.toggle("offline", !ui.online);
   island.classList.toggle("attention", ui.attention);
   island.classList.toggle("busy", ui.rows.some(r => r.status === "working"));
@@ -113,6 +118,13 @@ function apply() {
   view = v;
   island.classList.toggle("open", v === "open");
   island.classList.toggle("hidden", v === "hidden");
+  if (!changed && v === "pill" && textChanged) {
+    // Mismo estado plegado con otro texto: ancho máximo ya, ajuste fino cuando acabe la transición de ancho.
+    clearTimeout(shrinkTimer);
+    placeWindow(PILL_MAX_W + 24, island.getBoundingClientRect().height + 22);
+    shrinkTimer = window.setTimeout(() => view === "pill" && placeWindow(...targetSize("pill")), ANIM_MS);
+    return;
+  }
   if (!changed && v !== "open") return;
 
   // Crecer antes de animar; encoger después de la animación, para no recortarla.
@@ -161,9 +173,12 @@ setInterval(async () => {
 pinEl.addEventListener("click", e => {
   e.stopPropagation();
   autoHide = !autoHide;
-  try { localStorage.setItem("autoHide", autoHide ? "1" : "0"); } catch {}
+  if (!isDemo) try { localStorage.setItem("autoHide", autoHide ? "1" : "0"); } catch {}
   apply();
 });
+
+let isDemo = false;
+T.core.invoke("demo").then((d: boolean) => { isDemo = d; if (d) { autoHide = false; apply(); } });
 
 T.event.listen("island", (e: { payload: Ui }) => onUi(e.payload));
 T.core.invoke("current").then((u: Ui | null) => u && onUi(u));

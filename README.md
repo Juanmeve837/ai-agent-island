@@ -10,6 +10,8 @@ so you can stop alt-tabbing through terminals.
 
 [Leer en español](README.es.md)
 
+<p align="center"><img src="docs/demo.gif" alt="AI Agent Island demo: agents working, one waiting for approval, one finishing" width="600"></p>
+
 > **Requires [Herdr](https://herdr.dev)** (tested with 0.9.5). AI Agent Island reads the agents that Herdr manages
 > (Claude Code, Codex, Copilot, Cursor, opencode, Qwen, Kimi, Grok…). Without Herdr it just shows "Herdr apagado".
 
@@ -49,6 +51,8 @@ Start with Windows, or uninstall:
 
 You can also download `ai-agent-island-x64.exe` from [Releases](https://github.com/Juanmeve837/ai-agent-island/releases)
 and run it directly; it is a single portable executable.
+
+**Try it without Herdr:** `ai-agent-island-x64.exe --demo` plays a scripted demo with fictional agents (the one in the GIF above).
 
 ## States
 

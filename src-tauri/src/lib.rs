@@ -1,3 +1,4 @@
+mod demo;
 pub mod herdr;
 pub mod island;
 
@@ -24,6 +25,12 @@ fn focus_agent(pane_id: String) -> Result<(), String> {
     let resp = herdr::request("agent.focus", serde_json::json!({ "target": pane_id })).map_err(|e| e.to_string())?;
     let v: serde_json::Value = serde_json::from_str(&resp).map_err(|e| e.to_string())?;
     match v.get("error") { Some(e) => Err(e.to_string()), None => Ok(()) }
+}
+
+/// La ventana arranca siempre visible en `--demo`, sin tocar la preferencia guardada.
+#[tauri::command]
+fn demo() -> bool {
+    std::env::args().any(|a| a == "--demo")
 }
 
 /// Errores de la ventana, a stderr.
@@ -75,6 +82,18 @@ fn watch(app: AppHandle) {
     }
 }
 
+fn play_demo(app: AppHandle) {
+    let mut model = island::Model::default();
+    loop {
+        let start = now_ms();
+        for (at, agents) in demo::script() {
+            std::thread::sleep(Duration::from_millis((start + at).saturating_sub(now_ms())));
+            publish(&app, model.update(Ok(agents), now_ms()));
+        }
+        std::thread::sleep(Duration::from_millis((start + demo::LOOP_MS).saturating_sub(now_ms())));
+    }
+}
+
 #[cfg(windows)]
 fn no_activate(win: &tauri::WebviewWindow) {
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -97,14 +116,18 @@ pub fn run() {
     }
     tauri::Builder::default()
         .manage(Last::default())
-        .invoke_handler(tauri::generate_handler![current, focus_agent, log])
+        .invoke_handler(tauri::generate_handler![current, focus_agent, log, demo])
         .setup(|app| {
             #[cfg(windows)]
             if let Some(win) = app.get_webview_window("island") {
                 no_activate(&win);
             }
             let handle = app.handle().clone();
-            std::thread::spawn(move || watch(handle));
+            if demo() {
+                std::thread::spawn(move || play_demo(handle));
+            } else {
+                std::thread::spawn(move || watch(handle));
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

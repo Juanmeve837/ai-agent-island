@@ -1,7 +1,7 @@
 {
   "name": "ai-agent-island",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Dynamic Island for Windows 11 that shows your Herdr-managed coding agents live",
   "license": "MIT",
   "author": "Juanmeve837",
