@@ -102,7 +102,14 @@ function targetSize(v: View): [number, number] {
   return v === "open" ? [OPEN_W, r.height + 22] : [r.width + 24, r.height + 22];
 }
 
+let shown = false;
 function apply() {
+  // Herdr apagado: ventana oculta del todo, sin franja ni hover; vuelve sola cuando Herdr responde.
+  if (!ui.online) {
+    if (shown) { shown = false; hover = false; peekUntil = 0; view = null; win.hide(); }
+    return;
+  }
+  if (!shown) { shown = true; win.show(); }
   const showFlash = flash && flash.until > Date.now() && !ui.attention;
   const text = showFlash ? flash!.text : ui.summary;
   const textChanged = summaryEl.textContent !== text;
@@ -183,4 +190,3 @@ T.core.invoke("demo").then((d: boolean) => { isDemo = d; if (d) { autoHide = fal
 T.event.listen("island", (e: { payload: Ui }) => onUi(e.payload));
 T.core.invoke("current").then((u: Ui | null) => u && onUi(u));
 apply();
-win.show();

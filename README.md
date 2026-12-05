@@ -13,7 +13,7 @@ so you can stop alt-tabbing through terminals.
 <p align="center"><img src="docs/demo.gif" alt="AI Agent Island demo: agents working, one waiting for approval, one finishing" width="600"></p>
 
 > **Requires [Herdr](https://herdr.dev)** (tested with 0.9.5). AI Agent Island reads the agents that Herdr manages
-> (Claude Code, Codex, Copilot, Cursor, opencode, Qwen, Kimi, Grok…). Without Herdr it just shows "Herdr apagado".
+> (Claude Code, Codex, Copilot, Cursor, opencode, Qwen, Kimi, Grok…). Without Herdr running the island stays fully hidden (no hover zone) and comes back on its own when Herdr starts.
 
 ## Features
 

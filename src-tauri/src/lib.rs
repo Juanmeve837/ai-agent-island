@@ -24,7 +24,56 @@ fn current(last: tauri::State<Last>) -> Option<island::Ui> {
 fn focus_agent(pane_id: String) -> Result<(), String> {
     let resp = herdr::request("agent.focus", serde_json::json!({ "target": pane_id })).map_err(|e| e.to_string())?;
     let v: serde_json::Value = serde_json::from_str(&resp).map_err(|e| e.to_string())?;
-    match v.get("error") { Some(e) => Err(e.to_string()), None => Ok(()) }
+    if let Some(e) = v.get("error") { return Err(e.to_string()); }
+    #[cfg(windows)]
+    raise_herdr_window();
+    Ok(())
+}
+
+/// Trae al frente la terminal donde corre el cliente de Herdr (consola clásica o pestaña de Windows Terminal).
+/// El clic acaba de llegar a esta ventana, así que Windows nos deja cambiar la ventana activa.
+#[cfg(windows)]
+fn raise_herdr_window() {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Console::{AttachConsole, FreeConsole, GetConsoleWindow, ATTACH_PARENT_PROCESS};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE { return; }
+        let mut pids = Vec::new();
+        let mut e: PROCESSENTRY32W = std::mem::zeroed();
+        e.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut more = Process32FirstW(snap, &mut e) != 0;
+        while more {
+            let n = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
+            if String::from_utf16_lossy(&e.szExeFile[..n]).eq_ignore_ascii_case("herdr.exe") {
+                pids.push(e.th32ProcessID);
+            }
+            more = Process32NextW(snap, &mut e) != 0;
+        }
+        CloseHandle(snap);
+
+        // Para leer la ventana de consola de otro proceso hay que conectarse a ella un momento.
+        // shortcut: en `npm run dev` la isla suelta su propia consola; tras el primer clic puede dejar de verse su stderr.
+        let had_console = !GetConsoleWindow().is_null();
+        FreeConsole();
+        let mut target = std::ptr::null_mut();
+        for pid in pids {
+            if AttachConsole(pid) == 0 { continue; }
+            let w = GetConsoleWindow();
+            FreeConsole();
+            if w.is_null() { continue; }
+            // En Windows Terminal la consola es una ventana falsa cuyo dueño es la ventana real.
+            let root = GetAncestor(w, GA_ROOTOWNER);
+            let root = if root.is_null() { w } else { root };
+            if IsWindowVisible(root) != 0 { target = root; break; }
+        }
+        if had_console { AttachConsole(ATTACH_PARENT_PROCESS); }
+        if target.is_null() { return; }
+        if IsIconic(target) != 0 { ShowWindow(target, SW_RESTORE); }
+        SetForegroundWindow(target);
+    }
 }
 
 /// La ventana arranca siempre visible en `--demo`, sin tocar la preferencia guardada.
